@@ -1,0 +1,220 @@
+{
+  "name": "claude-orquestador",
+  "displayName": "Orquestador multi-repo para Claude Code",
+  "description": "Pedile a Claude Code cambios que cruzan varios repos (front, back, IA...): plan por repo, verificación de tests y contratos HTTP, branch coordinada y aprobar/rechazar.",
+  "version": "0.1.0",
+  "publisher": "tu-publisher",
+  "license": "MIT",
+  "icon": "media/icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/martingaudio94/orquestador-claude"
+  },
+  "bugs": {
+    "url": "https://github.com/martingaudio94/orquestador-claude/issues"
+  },
+  "homepage": "https://github.com/martingaudio94/orquestador-claude#readme",
+  "keywords": [
+    "claude",
+    "claude code",
+    "multi-repo",
+    "monorepo",
+    "orquestador",
+    "agentes",
+    "mcp",
+    "microservicios"
+  ],
+  "pricing": "Free",
+  "engines": {
+    "vscode": "^1.140.0"
+  },
+  "categories": [
+    "AI",
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "orquestador",
+          "title": "Claude Orquestador",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "orquestador": [
+        {
+          "id": "CORE.repos",
+          "name": "Repos"
+        },
+        {
+          "id": "CORE.request",
+          "name": "Último pedido"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "CORE.repos",
+        "contents": "Todavía no cargaste repos. Pueden estar en cualquier carpeta.\n[Agregar repos](command:CORE.addRepos)"
+      },
+      {
+        "view": "CORE.request",
+        "contents": "Pedile el cambio a Claude Code en su chat, por ejemplo: \"agregá un campo confidence a /predict y mostralo en el front\". El progreso aparece acá.\nCuando termina, acá ves los archivos cambiados de cada repo (clic = diff) y lo aprobás (commit) o rechazás."
+      }
+    ],
+    "commands": [
+      {
+        "command": "CORE.addRepos",
+        "title": "Agregar repos",
+        "category": "Claude Orquestador",
+        "icon": "$(add)"
+      },
+      {
+        "command": "CORE.mapSystem",
+        "title": "Mapear",
+        "category": "Claude Orquestador",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "CORE.removeRepo",
+        "title": "Quitar",
+        "category": "Claude Orquestador",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "CORE.editRepos",
+        "title": "Editar repos.json (roles, tests)",
+        "category": "Claude Orquestador"
+      },
+      {
+        "command": "CORE.showMap",
+        "title": "Ver mapa del sistema",
+        "category": "Claude Orquestador"
+      },
+      {
+        "command": "CORE.showLog",
+        "title": "Ver log",
+        "category": "Claude Orquestador",
+        "icon": "$(output)"
+      },
+      {
+        "command": "CORE.approve",
+        "title": "Aprobar (commit en todos los repos)",
+        "category": "Claude Orquestador",
+        "icon": "$(check)",
+        "enablement": "CORE.reviewPending"
+      },
+      {
+        "command": "CORE.reject",
+        "title": "Rechazar (descartar cambios y branch)",
+        "category": "Claude Orquestador",
+        "icon": "$(discard)",
+        "enablement": "CORE.reviewPending"
+      },
+      {
+        "command": "CORE.refresh",
+        "title": "Refrescar",
+        "category": "Claude Orquestador",
+        "icon": "$(refresh)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "CORE.addRepos",
+          "when": "view == CORE.repos",
+          "group": "navigation@1"
+        },
+        {
+          "command": "CORE.mapSystem",
+          "when": "view == CORE.repos",
+          "group": "navigation@2"
+        },
+        {
+          "command": "CORE.editRepos",
+          "when": "view == CORE.repos"
+        },
+        {
+          "command": "CORE.showMap",
+          "when": "view == CORE.repos"
+        },
+        {
+          "command": "CORE.showLog",
+          "when": "view == CORE.request",
+          "group": "navigation@4"
+        },
+        {
+          "command": "CORE.approve",
+          "when": "view == CORE.request && CORE.reviewPending",
+          "group": "navigation@1"
+        },
+        {
+          "command": "CORE.reject",
+          "when": "view == CORE.request && CORE.reviewPending",
+          "group": "navigation@2"
+        },
+        {
+          "command": "CORE.refresh",
+          "when": "view == CORE.request",
+          "group": "navigation@3"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "CORE.removeRepo",
+          "when": "view == CORE.repos && viewItem == repo",
+          "group": "inline"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "CORE.removeRepo",
+          "when": "false"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run package",
+    "compile": "npm run check-types && npm run lint && node esbuild.js",
+    "watch": "npm-run-all -p watch:*",
+    "watch:esbuild": "node esbuild.js --watch",
+    "watch:tsc": "tsc --noEmit --watch --project tsconfig.json",
+    "package": "npm run check-types && npm run lint && node esbuild.js --production",
+    "compile-tests": "tsc -p . --outDir out",
+    "watch-tests": "tsc -p . -w --outDir out",
+    "pretest": "npm run compile-tests && npm run compile && npm run lint",
+    "check-types": "tsc --noEmit",
+    "lint": "eslint src",
+    "test": "vscode-test",
+    "vsix": "npx --yes @vscode/vsce@3 package --out claude-orquestador.vsix",
+    "publish": "npx --yes @vscode/vsce@3 publish"
+  },
+  "devDependencies": {
+    "@types/mocha": "^10.0.10",
+    "@types/node": "24.x",
+    "@types/vscode": "~1.140.0",
+    "@vscode/test-cli": "^0.0.15",
+    "@vscode/test-electron": "^3.0.0",
+    "esbuild": "^0.28.1",
+    "eslint": "^10.5.0",
+    "npm-run-all": "^4.1.5",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.61.1"
+  },
+  "overrides": {
+    "diff": "^8.0.4",
+    "serialize-javascript": "^7.0.6"
+  },
+  "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "^0.3.332",
+    "zod": "^4.6.7",
+    "@modelcontextprotocol/sdk": "^1.32.2"
+  }
+}

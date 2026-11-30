@@ -1,0 +1,19 @@
+.vscode/**
+.vscode-test/**
+out/**
+src/**
+.gitignore
+.yarnrc
+esbuild.js
+vsc-extension-quickstart.md
+**/tsconfig.json
+**/eslint.config.mjs
+**/*.map
+**/*.ts
+**/.vscode-test.*
+CLAUDE.md
+*.vsix
+.claude/**
+media/*.py
+# El binario de Claude Code que trae el SDK no se empaqueta: se usa el que tiene instalado el usuario.
+node_modules/@anthropic-ai/claude-agent-sdk-*/**
