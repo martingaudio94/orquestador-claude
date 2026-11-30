@@ -29,8 +29,10 @@ server.registerTool('ver_sistema', {
 	if (!ws.repos.length) {
 		return text('No hay repos cargados. El usuario los agrega desde el panel "Claude Orquestador" de VS Code.');
 	}
+	// Solo los repos cargados: el mapa puede tener todavía repos que se quitaron del panel (se limpian al re-mapear).
 	const map = readMap(SYSTEM_DIR);
-	return text(JSON.stringify({ repos: ws.repos, mapa: map ? mapForPrompt(map) : 'todavía no se mapeó (botón "Mapear" del panel)' }, null, 2));
+	const repos = map && Object.fromEntries(Object.entries(map.repos).filter(([name]) => ws.repos.some(r => r.name === name)));
+	return text(JSON.stringify({ repos: ws.repos, mapa: repos ? mapForPrompt({ ...map, repos }) : 'todavía no se mapeó (botón "Mapear" del panel)' }, null, 2));
 });
 
 server.registerTool('ejecutar_pedido', {
