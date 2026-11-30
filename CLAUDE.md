@@ -51,7 +51,7 @@ Estado: los 5 pasos hechos. Pedidos desde el chat de Claude Code (MCP), panel la
 - `npm run publish` — publica en el Marketplace (antes: `npx @vscode/vsce login <publisher>` con un PAT de Azure DevOps,
   scope Marketplace → Manage). Subir `version` en package.json y agregar la entrada en CHANGELOG.md antes de cada publicación.
 - `publisher` (`tu-publisher`) en package.json es un marcador: reemplazarlo por el real antes de publicar.
-- Repo: https://github.com/martingaudio94/orquestador-claude (branch `main`).
+- Repo: https://github.com/martingaudio94/orquestador-claude (branch `master`).
 - `engines.vscode` y `@types/vscode` están en 1.140 para que instale en el VS Code local (1.142); no subirlos sin chequear `code --version`.
 
 ## Stack
